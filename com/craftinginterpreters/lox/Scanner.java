@@ -1,11 +1,11 @@
-package lox;
+package com.craftinginterpreters.lox;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static lox.TokenType.*; 
+import static com.craftinginterpreters.lox.TokenType.*; 
 
 class Scanner {
   private final String source;
@@ -51,7 +51,7 @@ class Scanner {
   }
 
   private boolean isAtEnd() {
-    return current > source.length();
+    return current >= source.length();
   }
 
   private void scanToken() {
@@ -82,10 +82,12 @@ class Scanner {
       case '/':
         if (match('/')) {
           while (peek() != '\n' && !isAtEnd()) advance();
+        } else if (match('*')) {
+            blockComment();
         } else {
           addToken(SLASH);
         }
-        break;      
+        break;
       case ' ':
       case '\r':
       case '\t':
@@ -187,6 +189,23 @@ class Scanner {
     if (type == null) type = IDENTIFIER;
     addToken(type);
   }  
+
+  private void blockComment() {
+    while (!isAtEnd()) {
+
+        if (peek() == '*' && peekNext() == '/') {
+            advance(); // *
+            advance(); // /
+            return;
+        }
+
+        if (peek() == '\n') line++;
+
+        advance();
+    }
+
+    Lox.error(line, "Unterminated block comment.");
+  }
 }
 
 
